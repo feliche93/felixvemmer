@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# felixvemmer.com
 
-## Getting Started
+Felix Vemmer's website: a blog, projects, hardware and a guestbook. TanStack Start, prerendered to
+static pages, with Better Auth and Postgres behind the guestbook. Runs on Coolify.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
+bun install
+bun run dev:local   # http://localhost:3220 with a local Postgres (Docker), no secrets
+bun run checks      # lint, types, tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`bun run dev` uses the real settings from Infisical instead. Sign-in by Google or email only works
+there.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Write a post
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Add `content/blog/<address>.mdx`:
 
-## Learn More
+```mdx
+---
+title: 'The full title'
+shortTitle: 'The title in lists'
+description: 'One or two sentences.'
+date: '2027-01-15'
+topic: 'AI' # AI, Web, SaaS, Tools, Data or Career
+image: '/posts/<address>/cover.webp'
+published: true
+---
 
-To learn more about Next.js, take a look at the following resources:
+Markdown here. These components work without an import: Image, Callout, LinkButton,
+RelatedPostCard, YouTubeEmbed, Tweet.
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Put pictures (PNG, JPEG or GIF) into `public/posts/<address>/`, run `bun run images`, and use the
+`.webp` files it leaves behind. A post with `published: false` never reaches the build.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Where things are
 
-## Deploy on Vercel
+| Path | What |
+| --- | --- |
+| `src/routes/` | Pages, feeds and the auth endpoint |
+| `src/data/` | Projects, hardware, software, the Impressum address |
+| `src/components/desk.tsx` | The drawing of the desk; ids match `src/data/hardware.ts` |
+| `src/styles/app.css` | Colors and type, light, dark and one look per project (`data-skin`) |
+| `vite/` | Reads the posts: metadata, table of contents, search text, Markdown version, redirects |
+| `src/server/` | Database, auth, email, guestbook. Never imported by the browser |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Every page in `PRERENDERED` (`vite.config.ts`) is written to a file at build time, and the build
+  fails when one of them does not render. The build needs no secrets.
+- Each post is also there as Markdown under `/blog/<address>.md`, and `/llms.txt` lists them all.
+- After changing `drizzle/schema/`, run `bun run db:generate`. Migrations run when the container
+  starts.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+## Settings
 
-test
+Infisical, project "Felix Vemmer", path `/`: `DATABASE_URL`, `BETTER_AUTH_SECRET`,
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `PLUNK_SECRET_KEY`. Optional: `BASE_URL` when the site
+does not run on https://felixvemmer.com. `VITE_RYBBIT_SITE_ID` is a build argument in Coolify.

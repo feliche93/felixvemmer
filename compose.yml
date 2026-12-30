@@ -1,0 +1,16 @@
+# Only for local development: `bun run dev:local` starts it.
+name: felixvemmer
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: felixvemmer
+    ports: ["127.0.0.1:5455:5432"]
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 15
+volumes:
+  postgres-data:

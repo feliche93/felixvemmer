@@ -1,0 +1,6 @@
+.git
+.output
+.nitro
+.tanstack
+node_modules
+.claude
