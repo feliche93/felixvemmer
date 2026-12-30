@@ -24,9 +24,9 @@ Object.assign(process.env, {
   LEMON_SQUEEZY_BACKLINKGPT_API_KEY: "test",
   PAPIERKRAM_API_URL: "https://example.com",
   PAPIERKRAM_TOKEN: "test",
+  PLUNK_SECRET_KEY: "test",
   POSTHOG_PERSONAL_API_KEY: "test",
   POSTHOG_PROJECT_ID: "test",
-  RESEND_API_KEY: "re_test",
   SCRAPING_ROBOT_API_KEY: "test",
   TRIGGER_API_KEY: "test",
 })
@@ -36,15 +36,10 @@ const db = drizzle(client)
 
 mock.module("@/lib/db", () => ({ db }))
 
-const sentEmails: { to: string; text: string }[] = []
-mock.module("resend", () => ({
-  Resend: class {
-    emails = {
-      send: async (email: { to: string; text: string }) => {
-        sentEmails.push(email)
-        return { data: { id: "test" }, error: null }
-      },
-    }
+const sentEmails: { to: string; html: string }[] = []
+mock.module("@/lib/email", () => ({
+  sendEmail: async (email: { to: string; html: string }) => {
+    sentEmails.push(email)
   },
 }))
 
@@ -161,7 +156,7 @@ describe("magic link", () => {
     expect(response.status).toBe(200)
     expect(sentEmails).toHaveLength(1)
 
-    const link = sentEmails[0]?.text.match(/https?:\/\/\S+/)?.[0]
+    const link = sentEmails[0]?.html.match(/href="([^"]+)"/)?.[1]
     expect(link).toBeTruthy()
     const verifyUrl = new URL(link as string)
     const verify = await request(
