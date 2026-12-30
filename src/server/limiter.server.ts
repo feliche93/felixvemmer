@@ -1,18 +1,32 @@
 /**
  * Counts per key in this process's memory: the site runs as one server, and a restart may forget.
- * `allow` answers whether the key may go once more within the window.
+ * `take` uses up one turn and returns a function that gives it back, or null when none is left.
  */
 export function createLimiter({ max, windowMs }: { max: number; windowMs: number }) {
-  const hits = new Map<string, number[]>()
+  const turns = new Map<string, number[]>()
   return {
-    allow(key: string, now = Date.now()) {
-      for (const [known, times] of hits) {
-        if (times.every((time) => time <= now - windowMs)) hits.delete(known)
+    take(key: string, now = Date.now()): (() => void) | null {
+      for (const [known, times] of turns) {
+        const current = times.filter((time) => time > now - windowMs)
+        if (current.length > 0) turns.set(known, current)
+        else turns.delete(known)
       }
-      const recent = (hits.get(key) ?? []).filter((time) => time > now - windowMs)
-      if (recent.length >= max) return false
-      hits.set(key, [...recent, now])
-      return true
+      const used = turns.get(key) ?? []
+      if (used.length >= max) return null
+      turns.set(key, [...used, now])
+      return () => {
+        const times = turns.get(key) ?? []
+        const index = times.indexOf(now)
+        if (index >= 0) turns.set(key, times.toSpliced(index, 1))
+      }
     },
   }
+}
+
+/** The inbox behind an address: `a.da+news@gmail.com` and `ada@gmail.com` are the same one. */
+export function inboxOf(email: string) {
+  const [name = "", domain = ""] = email.trim().toLowerCase().split("@")
+  const person = name.split("+")[0] ?? name
+  const isGmail = domain === "gmail.com" || domain === "googlemail.com"
+  return isGmail ? `${person.replaceAll(".", "")}@gmail.com` : `${person}@${domain}`
 }

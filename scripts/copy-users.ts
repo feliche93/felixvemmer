@@ -43,7 +43,10 @@ try {
   const known = new Set<string>()
   for (const [table, columns] of Object.entries(TABLES)) {
     const names = columns.map((column) => `"${column}"`).join(", ")
-    const { rows } = await from.query(`select ${names} from "${table}"`)
+    // A passkey on an unproven email could belong to someone else. Those people add a new one.
+    const filter =
+      table === "passkeys" ? "where user_id in (select id from users where email_verified)" : ""
+    const { rows } = await from.query(`select ${names} from "${table}" ${filter}`)
     let copied = 0
     let skipped = 0
     for (const row of rows) {

@@ -59,30 +59,8 @@ function Document({ children }: { children: ReactNode }) {
   )
 }
 
-const RELOADED_KEY = "reloaded-at"
-const RELOAD_PAUSE_MS = 60_000
-
-/** A tab that was open during a deploy asks for files that are gone. Load the new version, once. */
-function useReloadAfterDeploy() {
-  useEffect(() => {
-    function reload() {
-      try {
-        const last = Number(sessionStorage.getItem(RELOADED_KEY))
-        if (Date.now() - last < RELOAD_PAUSE_MS) return
-        sessionStorage.setItem(RELOADED_KEY, String(Date.now()))
-      } catch {
-        return
-      }
-      window.location.reload()
-    }
-    window.addEventListener("vite:preloadError", reload)
-    return () => window.removeEventListener("vite:preloadError", reload)
-  }, [])
-}
-
 function Layout() {
   const [searching, setSearching] = useState(false)
-  useReloadAfterDeploy()
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {

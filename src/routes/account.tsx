@@ -8,33 +8,45 @@ export const Route = createFileRoute("/account")({
   component: Account,
 })
 
+const OFFLINE = "That didn't work, so you are still signed in. Check your connection and try again."
 const STALE = "Please sign out and in again first. That proves it's you."
 
 function Account() {
   const { data: session, isPending } = authClient.useSession()
   const [message, setMessage] = useState<string | null>(null)
 
-  async function addPasskey() {
-    const result = await authClient.passkey.addPasskey()
-    if (!result?.error) return setMessage("Passkey added. Use it next time.")
-    const isStale = "code" in result.error && result.error.code === "SESSION_NOT_FRESH"
-    setMessage(isStale ? STALE : "No passkey was added.")
-  }
-
-  async function deleteAccount() {
-    if (!window.confirm("Delete your account and all your guestbook notes? You can't undo this.")) {
-      return
+  async function run(action: () => Promise<string | undefined>) {
+    setMessage(null)
+    try {
+      setMessage((await action()) ?? null)
+    } catch {
+      setMessage(OFFLINE)
     }
-    const { error } = await authClient.deleteUser()
-    if (error) setMessage(STALE)
-    else window.location.assign("/")
   }
 
-  async function signOut() {
-    const { error } = await authClient.signOut()
-    if (error) setMessage("You are still signed in. Check your connection and try again.")
-    else window.location.assign("/")
-  }
+  const addPasskey = () =>
+    run(async () => {
+      const result = await authClient.passkey.addPasskey()
+      if (!result?.error) return "Passkey added. Use it next time."
+      const isStale = "code" in result.error && result.error.code === "SESSION_NOT_FRESH"
+      return isStale ? STALE : "No passkey was added."
+    })
+
+  const deleteAccount = () =>
+    run(async () => {
+      const question = "Delete your account and all your guestbook notes? You can't undo this."
+      if (!window.confirm(question)) return
+      const { error } = await authClient.deleteUser()
+      if (error) return STALE
+      window.location.assign("/")
+    })
+
+  const signOut = () =>
+    run(async () => {
+      const { error } = await authClient.signOut()
+      if (error) return OFFLINE
+      window.location.assign("/")
+    })
 
   return (
     <main data-page="ok" className="page max-w-xl! min-h-[50dvh] pt-24">

@@ -13,13 +13,25 @@ async function getViewer() {
   return session?.user ?? null
 }
 
-export const fetchGuestbook = createServerFn({ method: "GET" }).handler(async () => {
-  const viewer = await getViewer()
-  return {
-    notes: await listNotes(db(), viewer),
-    viewer: viewer ? { firstName: viewer.name.split(" ")[0] ?? "" } : null,
+/** An error reaches the browser with its message, and a database error's message is the query. */
+async function withoutDetails<T>(work: () => Promise<T>) {
+  try {
+    return await work()
+  } catch (error) {
+    console.error(error)
+    throw new Error("The guestbook is not available right now")
   }
-})
+}
+
+export const fetchGuestbook = createServerFn({ method: "GET" }).handler(() =>
+  withoutDetails(async () => {
+    const viewer = await getViewer()
+    return {
+      notes: await listNotes(db(), viewer),
+      viewer: viewer ? { firstName: viewer.name.split(" ")[0] ?? "" } : null,
+    }
+  }),
+)
 
 const NoteInput = z.object({
   name: z.string().trim().min(1).max(NAME_MAX),
@@ -28,14 +40,18 @@ const NoteInput = z.object({
 
 export const signGuestbook = createServerFn({ method: "POST" })
   .validator(NoteInput)
-  .handler(async ({ data }) => {
-    const viewer = await getViewer()
-    return viewer ? addNote(db(), viewer, data) : "signed-out"
-  })
+  .handler(({ data }) =>
+    withoutDetails(async () => {
+      const viewer = await getViewer()
+      return viewer ? addNote(db(), viewer, data) : "signed-out"
+    }),
+  )
 
 export const removeNote = createServerFn({ method: "POST" })
   .validator(z.object({ id: z.string().max(40) }))
-  .handler(async ({ data }) => {
-    const viewer = await getViewer()
-    if (viewer) await deleteNote(db(), viewer, data.id)
-  })
+  .handler(({ data }) =>
+    withoutDetails(async () => {
+      const viewer = await getViewer()
+      if (viewer) await deleteNote(db(), viewer, data.id)
+    }),
+  )

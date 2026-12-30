@@ -60,6 +60,14 @@ it("always shows writers their own notes, even below a hundred newer ones", asyn
   expect(seen.at(-1)).toMatchObject({ body: "first", canDelete: true })
 })
 
+it("adds no more than the daily notes when they arrive together", async () => {
+  // This Postgres has one connection; the lock itself was tried against a real one.
+  const results = await Promise.all(
+    Array.from({ length: 8 }, (_, count) => addNote(db, ada, { name: "Ada", body: `${count}` })),
+  )
+  expect(results.filter((result) => result === "added")).toHaveLength(NOTES_PER_DAY)
+})
+
 it("stops one person after a few notes a day, not everyone", async () => {
   for (let count = 0; count < NOTES_PER_DAY; count++) {
     expect(await addNote(db, ada, { name: "Ada", body: `${count}` })).toBe("added")

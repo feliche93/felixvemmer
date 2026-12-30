@@ -28,7 +28,7 @@ for (const file of files) {
   const options = { animated, failOn: "none" } as const
   const quality = animated ? 60 : 82
 
-  if (!existsSync(small) && width > SMALL) {
+  if ((isNew || !existsSync(small)) && width > SMALL) {
     await sharp(file, options).resize({ width: SMALL }).webp({ quality }).toFile(small)
   }
   if (isNew) {

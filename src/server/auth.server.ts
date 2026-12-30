@@ -1,7 +1,7 @@
 import { passkey } from "@better-auth/passkey"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
-import { APIError } from "better-auth/api"
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api"
 import { magicLink } from "better-auth/plugins"
 import { tanstackStartCookies } from "better-auth/tanstack-start"
 import * as schema from "../../drizzle/schema"
@@ -9,15 +9,18 @@ import { generateAuthModelId } from "../lib/ids"
 import { db } from "./db.server"
 import { sendEmail } from "./email.server"
 import { env } from "./env.server"
-import { createLimiter } from "./limiter.server"
+import { createLimiter, inboxOf } from "./limiter.server"
 
 const HOUR_MS = 60 * 60 * 1000
 /**
- * Better Auth limits by address, which an attacker can change. These two protect the inbox of the
- * person whose email someone else types in, and our reputation as a sender.
+ * Better Auth limits by IP address, which an attacker can change. This protects the inbox of the
+ * person whose email someone else types in.
  */
 const emailsPerInbox = createLimiter({ max: 4, windowMs: HOUR_MS })
-const emailsInTotal = createLimiter({ max: 60, windowMs: HOUR_MS })
+/** An emergency stop, far above real use: a low number would let anyone switch off sign-in. */
+const emailsInTotal = createLimiter({ max: 1000, windowMs: HOUR_MS })
+
+const PASSKEY_REGISTRATION = ["/passkey/generate-register-options", "/passkey/verify-registration"]
 
 function createAuth() {
   const { BASE_URL, BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = env()
@@ -37,20 +40,39 @@ function createAuth() {
       customRules: { "/sign-in/magic-link": { window: 600, max: 4 } },
     },
     user: { deleteUser: { enabled: true } },
+    hooks: {
+      // A passkey outlives the moment an email is proven, unlike sessions and linked accounts. So
+      // nobody may add one to an address that is not proven yet: it could be someone else's.
+      before: createAuthMiddleware(async (context) => {
+        if (!PASSKEY_REGISTRATION.includes(context.path)) return
+        const session = await getSessionFromCtx(context)
+        if (!session?.user.emailVerified) throw new APIError("FORBIDDEN")
+      }),
+    },
     socialProviders: {
       google: { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET },
     },
     plugins: [
       magicLink({
         sendMagicLink: async ({ email, url }) => {
-          if (!emailsPerInbox.allow(email.toLowerCase()) || !emailsInTotal.allow("all")) {
+          const giveBackInbox = emailsPerInbox.take(inboxOf(email))
+          if (!giveBackInbox) throw new APIError("TOO_MANY_REQUESTS")
+          const giveBackTotal = emailsInTotal.take("all")
+          if (!giveBackTotal) {
+            giveBackInbox()
             throw new APIError("TOO_MANY_REQUESTS")
           }
-          await sendEmail({
-            to: email,
-            subject: "Sign in to felixvemmer.com",
-            html: `<p>Open this link to sign in:</p><p><a href="${url}">${url}</a></p><p>It works once and for 5 minutes. If you didn't ask for it, ignore this email.</p>`,
-          })
+          try {
+            await sendEmail({
+              to: email,
+              subject: "Sign in to felixvemmer.com",
+              html: `<p>Open this link to sign in:</p><p><a href="${url}">${url}</a></p><p>It works once and for 5 minutes. If you didn't ask for it, ignore this email.</p>`,
+            })
+          } catch (error) {
+            giveBackInbox()
+            giveBackTotal()
+            throw error
+          }
         },
       }),
       passkey({ rpID: new URL(BASE_URL).hostname, rpName: "Felix Vemmer", origin: BASE_URL }),

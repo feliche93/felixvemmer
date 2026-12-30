@@ -22,6 +22,7 @@ const LINK_ERRORS = ["INVALID_TOKEN", "EXPIRED_TOKEN", "ATTEMPTS_EXCEEDED"]
 
 function SignIn() {
   const { next = "/account", error } = Route.useSearch()
+  const retry = `/sign-in?next=${encodeURIComponent(next)}`
   const [email, setEmail] = useState("")
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle")
   const [problem, setProblem] = useState(
@@ -47,7 +48,7 @@ function SignIn() {
   function sendLink(event: FormEvent) {
     event.preventDefault()
     run(
-      () => authClient.signIn.magicLink({ email, callbackURL: next, errorCallbackURL: "/sign-in" }),
+      () => authClient.signIn.magicLink({ email, callbackURL: next, errorCallbackURL: retry }),
       () => setState("sent"),
     )
   }
@@ -86,7 +87,7 @@ function SignIn() {
                 authClient.signIn.social({
                   provider: "google",
                   callbackURL: next,
-                  errorCallbackURL: "/sign-in",
+                  errorCallbackURL: retry,
                 }),
               // The browser is on its way to Google. The buttons must work after "Back".
               () => setState("idle"),
