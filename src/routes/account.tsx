@@ -16,7 +16,9 @@ function Account() {
 
   async function addPasskey() {
     const result = await authClient.passkey.addPasskey()
-    setMessage(result?.error ? "No passkey was added." : "Passkey added. Use it next time.")
+    if (!result?.error) return setMessage("Passkey added. Use it next time.")
+    const isStale = "code" in result.error && result.error.code === "SESSION_NOT_FRESH"
+    setMessage(isStale ? STALE : "No passkey was added.")
   }
 
   async function deleteAccount() {
@@ -29,8 +31,9 @@ function Account() {
   }
 
   async function signOut() {
-    await authClient.signOut()
-    window.location.assign("/")
+    const { error } = await authClient.signOut()
+    if (error) setMessage("You are still signed in. Check your connection and try again.")
+    else window.location.assign("/")
   }
 
   return (

@@ -10,11 +10,16 @@ const MOVED: Record<string, string> = {
   "/de/about": "/about",
   "/en/about": "/about",
   "/en/playground": "/",
+  "/de/playground": "/",
   "/sign-up": "/sign-in",
   "/tech-stack": "/hardware",
   "/consulting-services": "/about",
 }
 for (const locale of ["en", "de"]) {
+  MOVED[`/${locale}/pages/about`] = "/about"
+  MOVED[`/${locale}/pages/hardware`] = "/hardware"
+  MOVED[`/${locale}/pages/tech-stack`] = "/hardware"
+  MOVED[`/${locale}/pages/consulting-services`] = "/about"
   MOVED[`/${locale}/hardware`] = "/hardware"
   MOVED[`/${locale}/tech-stack`] = "/hardware"
   MOVED[`/${locale}/consulting-services`] = "/about"

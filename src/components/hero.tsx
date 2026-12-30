@@ -10,7 +10,7 @@ const wearable = projects.filter((project) => project.skin)
 function Logo({ id }: { id: string }) {
   return (
     <img
-      src={`/projects/${id}-icon.webp`}
+      src={`/screenshots/${id}-icon.webp`}
       alt=""
       width={26}
       height={26}

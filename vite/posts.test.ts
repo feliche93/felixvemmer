@@ -47,6 +47,20 @@ describe("toMarkdown", () => {
   })
 })
 
+describe("toMarkdown attributes", () => {
+  it("keeps apostrophes, values on their own line and worded callout titles", () => {
+    expect(toMarkdown(`<YouTubeEmbed id="a1" title="What's next" />`)).toBe(
+      "[What's next](https://www.youtube.com/watch?v=a1)",
+    )
+    expect(toMarkdown(`<Image\n  src={\n    '/a.webp'\n  }\n  alt="A"\n/>`)).toBe(
+      "![A](https://felixvemmer.com/a.webp)",
+    )
+    expect(toMarkdown('<Callout title="Good to know">\nText\n</Callout>')).toBe(
+      "**Good to know**\n\nText",
+    )
+  })
+})
+
 describe("the posts in content/blog", () => {
   const posts = readPosts()
 
@@ -56,6 +70,7 @@ describe("the posts in content/blog", () => {
     for (const { meta, markdown } of posts) {
       const prose = markdown.replace(/^\s*```[\s\S]*?^\s*```/gm, "").replace(/`[^`\n]*`/g, "")
       expect(prose, meta.slug).not.toMatch(/<\/?[A-Z][A-Za-z.]*[\s/>]/)
+      expect(prose, `${meta.slug} has a link without an address`).not.toContain("]()")
     }
   })
 

@@ -11,8 +11,9 @@ bun run dev:local   # http://localhost:3220 with a local Postgres (Docker), no s
 bun run checks      # lint, types, tests
 ```
 
-`bun run dev` uses the real settings from Infisical instead. Sign-in by Google or email only works
-there.
+`bun run dev` uses the settings from Infisical (`dev`) instead, so sign-in emails are sent. Google
+sign-in also needs `http://localhost:3220/api/auth/callback/google` in the Google console.
+`bun run smoke <address>` checks a running build: status codes, redirects and cache headers.
 
 ## Write a post
 

@@ -16,14 +16,16 @@ export const Route = createFileRoute("/sign-in")({
 })
 
 const FAILED = "That didn't work. Try again, or use another way to sign in."
-const TOO_MANY = "Too many emails in a short time. Wait ten minutes, then try again."
+const TOO_MANY = "Too many tries in a short time. Wait a while, then try again."
+const LINK_USED = "The sign-in link has expired or was already used. Ask for a new one."
+const LINK_ERRORS = ["INVALID_TOKEN", "EXPIRED_TOKEN", "ATTEMPTS_EXCEEDED"]
 
 function SignIn() {
   const { next = "/account", error } = Route.useSearch()
   const [email, setEmail] = useState("")
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle")
   const [problem, setProblem] = useState(
-    error ? "The sign-in link has expired or was already used. Ask for a new one." : null,
+    error ? (LINK_ERRORS.includes(error) ? LINK_USED : FAILED) : null,
   )
 
   async function run(
@@ -80,8 +82,14 @@ function SignIn() {
           disabled={state === "busy"}
           onClick={() =>
             run(
-              () => authClient.signIn.social({ provider: "google", callbackURL: next }),
-              () => undefined,
+              () =>
+                authClient.signIn.social({
+                  provider: "google",
+                  callbackURL: next,
+                  errorCallbackURL: "/sign-in",
+                }),
+              // The browser is on its way to Google. The buttons must work after "Back".
+              () => setState("idle"),
             )
           }
         >

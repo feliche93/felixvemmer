@@ -42,6 +42,24 @@ it("does not trust Felix's address until it is verified", () => {
   expect(isOwner(null)).toBe(false)
 })
 
+it("always shows writers their own notes, even below a hundred newer ones", async () => {
+  await addNote(db, ada, { name: "Ada", body: "first" })
+  const later = new Date(Date.now() + 60_000)
+  await db.insert(schema.guestbookNotes).values(
+    Array.from({ length: 100 }, (_, index) => ({
+      id: `note_${index}`,
+      userId: bob.id,
+      displayName: "Bob",
+      body: "hi",
+      createdAt: later,
+    })),
+  )
+  expect(await listNotes(db, null)).toHaveLength(100)
+  const seen = await listNotes(db, ada)
+  expect(seen).toHaveLength(101)
+  expect(seen.at(-1)).toMatchObject({ body: "first", canDelete: true })
+})
+
 it("stops one person after a few notes a day, not everyone", async () => {
   for (let count = 0; count < NOTES_PER_DAY; count++) {
     expect(await addNote(db, ada, { name: "Ada", body: `${count}` })).toBe("added")

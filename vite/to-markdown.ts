@@ -1,7 +1,7 @@
 const SITE = "https://felixvemmer.com"
 
 function attribute(tag: string, name: string) {
-  return new RegExp(`\\b${name}=\\{?["']([^"']*)["']`).exec(tag)?.[1] ?? ""
+  return new RegExp(`\\b${name}=\\{?\\s*(["'])([\\s\\S]*?)\\1`).exec(tag)?.[2] ?? ""
 }
 
 function absolute(url: string) {
@@ -30,7 +30,11 @@ function replaceComponents(prose: string) {
     })
     .replace(/<Iframe\b[\s\S]*?\/>/g, (tag) => attribute(tag, "src"))
     .replace(/<ProductCard\b[\s\S]*?\n\/>/g, (tag) => /name:\s*["'](.*?)["'],/.exec(tag)?.[1] ?? "")
-    .replace(/<Callout\b(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*>/g, "")
+    .replace(/<Callout\b(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*>/g, (tag) => {
+      const title = attribute(tag, "title")
+      // Old posts use a lone emoji as the title.
+      return /[\p{L}\p{N}]{2}/u.test(title) ? `**${title}**\n` : ""
+    })
     .replace(/<\/Callout>/g, "")
     .replace(/\n{3,}/g, "\n\n")
 }

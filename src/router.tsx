@@ -1,5 +1,5 @@
 import { createRouter } from "@tanstack/react-router"
-import { NotFound } from "./components/not-found"
+import { Crashed, NotFound } from "./components/not-found"
 import { routeTree } from "./routeTree.gen"
 
 export function getRouter() {
@@ -9,6 +9,7 @@ export function getRouter() {
     defaultPreload: "intent",
     defaultViewTransition: true,
     defaultNotFoundComponent: NotFound,
+    defaultErrorComponent: Crashed,
   })
 }
 

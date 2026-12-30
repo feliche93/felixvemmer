@@ -23,7 +23,7 @@ function Card({ project, large }: { project: Project; large: boolean }) {
     >
       <div className={`overflow-hidden border-b ${large ? "aspect-[2/1]" : "aspect-[8/5]"}`}>
         <Picture
-          src={`/projects/${project.id}.webp`}
+          src={`/screenshots/${project.id}.webp`}
           alt={`Home page of ${project.name}`}
           width={1440}
           height={900}

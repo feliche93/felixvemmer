@@ -37,7 +37,10 @@ const serverEnvironment = {
   optimizeDeps: { exclude: SERVER_PACKAGES },
 }
 
-/** A page that crashes still answers with a document (the error page). Fail the build instead. */
+/**
+ * A page that crashes still answers with a document: the error page, or a page with a hole where
+ * React gave up on a <Suspense> ("<!--$!-->"). Fail the build instead.
+ */
 function failOnBrokenPages(): NitroModule {
   return {
     name: "felix:fail-on-broken-pages",
@@ -45,7 +48,7 @@ function failOnBrokenPages(): NitroModule {
       nitro.hooks.hook("prerender:generate", (route) => {
         const isPage = !/\.(md|xml|txt)$/.test(route.route)
         const isBroken = isPage
-          ? !route.contents?.includes('data-page="ok"')
+          ? !route.contents?.includes('data-page="ok"') || route.contents.includes("<!--$!-->")
           : !route.contents || route.contents.includes("<html")
         if (isBroken) route.error = new Error(`${route.route} did not render`)
       })
@@ -70,6 +73,7 @@ export default defineConfig(({ command }) => ({
     viteReact(),
     nitro({
       preset: "node-server",
+      plugins: ["./src/server/uncached-errors.ts"],
       modules: command === "build" ? [failOnBrokenPages()] : [],
       compressPublicAssets: { gzip: true, brotli: true },
       traceDeps: SERVER_PACKAGES,
@@ -91,7 +95,7 @@ export default defineConfig(({ command }) => ({
         },
         "/assets/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
         "/posts/**": { headers: { "cache-control": "public, max-age=604800" } },
-        "/projects/**": { headers: { "cache-control": "public, max-age=604800" } },
+        "/screenshots/**": { headers: { "cache-control": "public, max-age=604800" } },
         ...redirectRules(slugs),
       },
     }),

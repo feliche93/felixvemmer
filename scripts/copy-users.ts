@@ -32,36 +32,44 @@ if (!OLD_DATABASE_URL || !DATABASE_URL) throw new Error("Set OLD_DATABASE_URL an
 if (OLD_DATABASE_URL === DATABASE_URL) throw new Error("Both point at the same database")
 
 const write = process.argv.includes("--write")
-const source = new Pool({
-  connectionString: OLD_DATABASE_URL,
-  max: 1,
-  options: "-c default_transaction_read_only=on",
-})
+const source = new Pool({ connectionString: OLD_DATABASE_URL, max: 1 })
 const target = new Pool({ connectionString: DATABASE_URL, max: 1 })
-const client = await target.connect()
+const [from, to] = await Promise.all([source.connect(), target.connect()])
 
 try {
-  await client.query("begin")
+  await from.query("begin transaction read only")
+  await to.query("begin")
+  /** People who already signed up in the new database with the same email. Theirs is the newer. */
+  const known = new Set<string>()
   for (const [table, columns] of Object.entries(TABLES)) {
     const names = columns.map((column) => `"${column}"`).join(", ")
-    const { rows } = await source.query(`select ${names} from "${table}"`)
+    const { rows } = await from.query(`select ${names} from "${table}"`)
     let copied = 0
+    let skipped = 0
     for (const row of rows) {
+      if (known.has(row.user_id)) {
+        skipped++
+        continue
+      }
       const slots = columns.map((_, index) => `$${index + 1}`).join(", ")
-      const result = await client.query(
+      const result = await to.query(
         `insert into "${table}" (${names}) values (${slots}) on conflict do nothing`,
         columns.map((column) => row[column]),
       )
       copied += result.rowCount ?? 0
+      if (table !== "users" || result.rowCount) continue
+      const { rowCount } = await to.query("select 1 from users where id = $1", [row.id])
+      if (!rowCount) known.add(row.id)
     }
-    console.log(`${table}: ${rows.length} in the old database, ${copied} new`)
+    console.log(`${table}: ${rows.length} old, ${copied} copied, ${skipped} of people already here`)
   }
-  await client.query(write ? "commit" : "rollback")
+  await to.query(write ? "commit" : "rollback")
   console.log(write ? "Saved" : "Dry run, nothing saved. Add --write to save.")
 } catch (error) {
-  await client.query("rollback")
+  await to.query("rollback")
   throw error
 } finally {
-  client.release()
+  from.release()
+  to.release()
   await Promise.all([source.end(), target.end()])
 }

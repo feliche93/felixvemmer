@@ -3,6 +3,7 @@
  * `x.webp` is at most 1520 px wide (twice the text column); `x-760.webp` is the small variant that
  * the page offers to phones. Run `bun run images` after adding a picture, and reference the .webp.
  */
+import { existsSync } from "node:fs"
 import { readdir, unlink } from "node:fs/promises"
 import { join } from "node:path"
 import sharp from "sharp"
@@ -20,14 +21,14 @@ for (const file of files) {
   const base = file.replace(/\.[a-z]+$/i, "")
   const large = `${base}.webp`
   const small = `${base}-${SMALL}.webp`
-  const animated = file.endsWith(".gif")
   const isNew = !file.endsWith(".webp")
   // "none": a few old screenshots have damaged checksums but still decode.
+  const { width = 0, pages = 1 } = await sharp(file, { failOn: "none" }).metadata()
+  const animated = pages > 1
   const options = { animated, failOn: "none" } as const
-  const { width = 0 } = await sharp(file, options).metadata()
   const quality = animated ? 60 : 82
 
-  if (!files.includes(small) && width > SMALL) {
+  if (!existsSync(small) && width > SMALL) {
     await sharp(file, options).resize({ width: SMALL }).webp({ quality }).toFile(small)
   }
   if (isNew) {

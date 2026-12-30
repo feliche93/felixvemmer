@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "bun@1.3.14",
   "scripts": {
-    "dev": "./scripts/with-infisical.sh vite dev",
+    "dev": "BASE_URL=http://localhost:3220 ./scripts/with-infisical.sh vite dev",
     "dev:local": "./scripts/dev-local.sh",
     "build": "vite build",
     "start": "./scripts/with-infisical.sh node .output/server/index.mjs",
@@ -13,6 +13,7 @@
     "lint:fix": "biome check --write .",
     "test": "vitest run",
     "checks": "bun run lint && bun run typecheck && bun run test",
+    "smoke": "bun scripts/smoke.ts",
     "images": "bun scripts/optimize-images.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "./scripts/with-infisical.sh bun scripts/migrate.ts"
