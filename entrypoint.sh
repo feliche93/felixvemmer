@@ -32,8 +32,10 @@ INFISICAL_TOKEN="$(
 )"
 export INFISICAL_TOKEN
 
-exec infisical run \
+# Migrations first: when one fails, this container stops and the old one keeps running.
+exec infisical run --silent \
+  ${INFISICAL_DOMAIN_FLAG} \
   --projectId="${INFISICAL_PROJECT_ID}" \
   --env="${INFISICAL_SECRET_ENV}" \
   --path="${INFISICAL_SECRET_PATH:-/}" \
-  -- node server.js
+  -- sh -c 'node migrate.mjs && exec node .output/server/index.mjs'

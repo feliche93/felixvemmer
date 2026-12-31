@@ -166,3 +166,8 @@ scripts/clerk-user-id-mapping*.json
 
 # Local tmux dev session logs
 tmux-*.log
+
+# TanStack Start build
+.output
+.nitro
+.tanstack
