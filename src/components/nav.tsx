@@ -72,7 +72,7 @@ export function Nav({ onSearch }: { onSearch: () => void }) {
               type="button"
               onClick={onSearch}
               aria-label="Search"
-              className="flex h-9 items-center gap-2 rounded-full px-2.5 text-soft text-sm hover:text-ink md:border md:px-3"
+              className="flex h-9 items-center gap-2 rounded-full px-2.5 text-soft text-sm hover:text-ink md:border md:border-edge md:px-3"
             >
               <Search size={16} />
               <kbd className="hidden font-sans text-[12.5px] md:inline">⌘K</kbd>

@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { ArrowUpRight } from "lucide-react"
 import { useState } from "react"
 import { Desk } from "../components/desk"
-import { around, onDesk, siteStack, software } from "../data/hardware"
+import { amazonUrl, around, type HardwareItem, onDesk, siteStack, software } from "../data/hardware"
 import { pageHead } from "../lib/site"
 
 export const Route = createFileRoute("/hardware")({
@@ -14,6 +15,49 @@ export const Route = createFileRoute("/hardware")({
     }),
   component: Hardware,
 })
+
+function Product({ item, small }: { item: HardwareItem; small?: boolean }) {
+  return (
+    <>
+      <img
+        src={`/products/${item.id}.webp`}
+        alt=""
+        width={760}
+        height={570}
+        loading="lazy"
+        decoding="async"
+        className="aspect-[4/3] w-full object-cover dark:brightness-90"
+      />
+      <div className={`flex grow flex-col ${small ? "p-5" : "p-6"}`}>
+        <h3 className={small ? "text-xl" : "text-2xl"}>{item.name}</h3>
+        <p className={`mt-1 text-sm ${small ? "text-soft" : "text-hi"}`}>{item.what}</p>
+        {item.text && <p className="mt-3 text-soft leading-relaxed">{item.text}</p>}
+        <p className="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-4 text-[15px]">
+          {item.amazon && (
+            <a
+              href={amazonUrl(item.amazon.asin)}
+              rel="sponsored nofollow noopener"
+              className="link"
+            >
+              {item.amazon.label ?? "See it on Amazon"}*
+              <span className="sr-only"> ({item.name})</span>
+              <ArrowUpRight size={15} className="inline" />
+            </a>
+          )}
+          {item.links?.map(({ href, label }) => (
+            <a key={href} href={href} className="link">
+              {label}
+              <ArrowUpRight size={15} className="inline" />
+            </a>
+          ))}
+        </p>
+      </div>
+    </>
+  )
+}
+
+/** The first ones share a row in twos, the rest in threes, so that ten of them fill every row. */
+const WIDE = 4
 
 function Hardware() {
   const [active, setActive] = useState<string | null>(null)
@@ -29,34 +73,29 @@ function Hardware() {
       <div className="mt-10">
         <Desk active={active} onPick={setActive} />
       </div>
-      <ul className="mt-12 grid gap-3 sm:grid-cols-2">
-        {onDesk.map((item) => (
+      <h2 className="mt-16 text-4xl sm:text-5xl">On the desk</h2>
+      <p className="mt-4 max-w-2xl text-soft leading-relaxed">
+        * Affiliate link. As an Amazon Associate I earn from qualifying purchases. You pay the same
+        price.
+      </p>
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        {onDesk.map((item, position) => (
           <li
             key={item.id}
             onPointerEnter={(event) => event.pointerType === "mouse" && setActive(item.id)}
             onPointerLeave={() => setActive(null)}
             data-active={active === item.id}
-            className="rounded-3xl border bg-card p-6 transition-colors duration-300 data-[active=true]:border-hi"
+            className={`flex flex-col overflow-hidden rounded-3xl border bg-card transition-colors duration-300 data-[active=true]:border-hi ${position < WIDE ? "lg:col-span-3" : "lg:col-span-2"}`}
           >
-            <h2 className="text-2xl">{item.name}</h2>
-            <p className="mt-1 text-hi text-sm">{item.what}</p>
-            <p className="mt-3 text-soft leading-relaxed">
-              {item.text}{" "}
-              {item.url && (
-                <a href={item.url} className="link text-ink">
-                  See it on GitHub
-                </a>
-              )}
-            </p>
+            <Product item={item} />
           </li>
         ))}
       </ul>
-      <h2 className="mt-20 text-3xl">Around it</h2>
-      <ul className="mt-5">
+      <h2 className="mt-20 text-4xl sm:text-5xl">Around it</h2>
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {around.map((item) => (
-          <li key={item.id} className="flex justify-between gap-6 border-t py-4 first:border-t-0">
-            <span className="font-medium">{item.name}</span>
-            <span className="text-right text-soft">{item.what}</span>
+          <li key={item.id} className="flex flex-col overflow-hidden rounded-3xl border bg-card">
+            <Product item={item} small />
           </li>
         ))}
       </ul>

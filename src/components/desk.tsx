@@ -1,58 +1,53 @@
 import type { ReactNode } from "react"
+import {
+  JetKvm,
+  Keyboard,
+  Keypad,
+  LightBar,
+  MacBook,
+  MacStudio,
+  Monitor,
+  Mouse,
+  Paint,
+  Tidbyt,
+  Yeti,
+} from "./desk-things"
 
-const DARK = "#1c1a30"
-const METAL = "#c9c9d6"
-const METAL_SHADE = "#a7a6b8"
-
-/** Three windows of code on the big screen: x offset and the length of each line. */
-const WINDOWS = [
-  { x: 0, lines: [54, 82, 66, 90, 40, 74, 58, 30] },
-  { x: 148, lines: [70, 44, 88, 60, 78, 36, 84, 52] },
-  { x: 296, lines: [38, 76, 58, 86, 48, 68, 28, 80] },
-]
-const CODE_COLORS = ["#958fff", "#ff9d72", "#f7c65c", "#6fd3a8"]
-const PETS = [
-  "#ff743d",
-  "#6fd3a8",
-  "#958fff",
-  "#f7c65c",
-  "#3a3757",
-  "#ff743d",
-  "#958fff",
-  "#3a3757",
-  "#6fd3a8",
-]
-/** "HI :)" on the pixel display, one string per row. */
-const PIXELS = ["1.1.1....1.", "1.1.1.1...1", "111.1.....1", "1.1.1.1...1", "1.1.1....1."]
-
-function Thing({
-  id,
-  active,
-  onPick,
-  children,
-}: {
+/** What stands on the desk, from back to front. Every id is an item in src/data/hardware.ts. */
+const THINGS: {
   id: string
-  active: string | null
-  onPick: (id: string | null) => void
-  children: ReactNode
-}) {
-  const dimmed = active !== null && active !== id
-  return (
-    // The list below the drawing is the accessible way to the same texts.
-    // biome-ignore lint/a11y/noStaticElementInteractions: see above
-    <g
-      onPointerEnter={() => onPick(id)}
-      onPointerLeave={(event) => event.pointerType === "mouse" && onPick(null)}
-      onClick={() => onPick(id)}
-      className="cursor-pointer transition-[opacity,translate] duration-300"
-      style={{ opacity: dimmed ? 0.28 : 1, translate: active === id ? "0 -5px" : undefined }}
-    >
-      {children}
-    </g>
-  )
-}
+  at: string
+  shade: [x: number, y: number, width: number]
+  draw: ReactNode
+}[] = [
+  { id: "monitor", at: "translate(260 100)", shade: [500, 401, 240], draw: <Monitor /> },
+  { id: "lightbar", at: "translate(388 86)", shade: [0, 0, 0], draw: <LightBar /> },
+  { id: "tidbyt", at: "translate(122 344)", shade: [182, 408, 150], draw: <Tidbyt /> },
+  { id: "mac", at: "translate(270 362) scale(.166)", shade: [322, 411, 130], draw: <MacStudio /> },
+  { id: "kvm", at: "translate(298 327)", shade: [0, 0, 0], draw: <JetKvm /> },
+  { id: "mic", at: "translate(748 256) scale(.205)", shade: [779, 410, 84], draw: <Yeti /> },
+  { id: "laptop", at: "translate(812 316)", shade: [870, 411, 144], draw: <MacBook /> },
+  {
+    id: "keypad",
+    at: "translate(286 436) scale(.15 .112)",
+    shade: [326, 508, 106],
+    draw: <Keypad />,
+  },
+  {
+    id: "keyboard",
+    at: "translate(390 436) scale(.367 .255)",
+    shade: [500, 503, 262],
+    draw: <Keyboard />,
+  },
+  {
+    id: "mouse",
+    at: "translate(634 424) scale(.145 .112)",
+    shade: [680, 508, 98],
+    draw: <Mouse />,
+  },
+]
 
-/** The desk. Every `Thing` id is an item in src/data/hardware.ts. */
+/** Felix's desk as a drawing. */
 export function Desk({
   active,
   onPick,
@@ -60,155 +55,64 @@ export function Desk({
   active: string | null
   onPick: (id: string | null) => void
 }) {
-  const shared = { active, onPick }
   return (
-    <svg viewBox="0 60 1000 500" className="h-auto w-full select-none" aria-hidden="true">
-      <defs>
-        <radialGradient id="glow">
-          <stop offset="0" stopColor="#ffc870" stopOpacity=".5" />
-          <stop offset="1" stopColor="#ffc870" stopOpacity="0" />
-        </radialGradient>
-      </defs>
+    <svg viewBox="0 72 1000 536" className="h-auto w-full select-none" aria-hidden="true">
+      <Paint />
 
-      {/* Desk */}
-      <path d="M120 540V478h20v62zM860 540V478h20v62z" fill={METAL_SHADE} />
-      <path d="M92 392h816l72 86H20z" fill="var(--card)" stroke="var(--line)" strokeWidth="2" />
-      <path d="M20 478h960v12a8 8 0 0 1-8 8H28a8 8 0 0 1-8-8z" fill="var(--line)" />
+      {/* Legs with their feet, the desk goes up and down */}
+      {[122, 846].map((x) => (
+        <g key={x}>
+          <path d={`M${x} 536h32v40h-32z`} fill="#3a3b41" />
+          <path d={`M${x + 5} 536h22v58h-22z`} fill="#55565d" />
+          <path d={`M${x - 26} 592h84l8 12h-100z`} fill="#3a3b41" />
+        </g>
+      ))}
+      <path d="M72 388h856l66 134H6z" fill="url(#desk-wood)" />
+      <path
+        d="M66 402q300 10 520 2t348 4M52 430q210-8 430 3t462-5M36 462q260 12 520 0t398 6M20 496q330-10 560 4t396-6"
+        fill="none"
+        stroke="var(--wood-grain)"
+        strokeWidth="1.200"
+      />
+      <path d="M6 522h988v11q0 5-5 5H11q-5 0-5-5z" fill="var(--wood-edge)" />
+      <rect x="716" y="536" width="66" height="15" rx="4" fill="#1b1c20" />
+      <text x="727" y="547" fontSize="9.500" fontWeight="600" fill="#ffb27d">
+        74.5
+      </text>
+      <path d="M755 543.500h4M764 543.500h4M773 543.500h3" stroke="#8a8b92" strokeWidth="3" />
 
       {/* What the light bar lights up */}
-      <ellipse cx="500" cy="436" rx="300" ry="40" fill="url(#glow)" />
+      <ellipse cx="500" cy="462" rx="330" ry="60" fill="url(#desk-glow)" />
 
-      <Thing id="monitor" {...shared}>
-        <path d="M472 330h56l8 66h-72z" fill={METAL_SHADE} />
-        <ellipse cx="500" cy="400" rx="92" ry="9" fill={METAL} />
-        <rect x="262" y="112" width="476" height="222" rx="13" fill={DARK} />
-        <rect x="271" y="121" width="458" height="204" rx="6" fill="#0e0d19" />
-        {WINDOWS.map(({ x, lines }) => (
-          <g key={x} transform={`translate(${279 + x} 129)`}>
-            <rect width="146" height="188" rx="6" fill="#1a1830" />
-            <circle cx="11" cy="11" r="3" fill="#3a3757" />
-            <circle cx="21" cy="11" r="3" fill="#3a3757" />
-            {lines.map((length, row) => (
-              <rect
-                // biome-ignore lint/suspicious/noArrayIndexKey: fixed drawing
-                key={row}
-                x={12 + (row % 3) * 9}
-                y={29 + row * 19}
-                width={length}
-                height="6"
-                rx="3"
-                fill={CODE_COLORS[(row + x) % CODE_COLORS.length]}
-                opacity=".85"
-              />
-            ))}
+      {/* The keypad's cable goes to the screen */}
+      <path
+        d="M326 440c-2-26 34-32 110-46"
+        fill="none"
+        stroke="#1b1c20"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+
+      {THINGS.map(({ id, at, shade: [x, y, width], draw }) => (
+        // The list below the drawing is the accessible way to the same texts.
+        // biome-ignore lint/a11y/noStaticElementInteractions: see above
+        <g
+          key={id}
+          onPointerEnter={() => onPick(id)}
+          onPointerLeave={(event) => event.pointerType === "mouse" && onPick(null)}
+          onClick={() => onPick(id)}
+          className="cursor-pointer transition-opacity duration-300"
+          style={{ opacity: active !== null && active !== id ? 0.3 : 1 }}
+        >
+          {width > 0 && <ellipse cx={x} cy={y} rx={width / 2} ry={7} fill="url(#desk-shade)" />}
+          <g
+            className="transition-[translate] duration-300"
+            style={{ translate: active === id ? "0 -5px" : undefined }}
+          >
+            <g transform={at}>{draw}</g>
           </g>
-        ))}
-      </Thing>
-
-      <Thing id="lightbar" {...shared}>
-        <rect x="404" y="97" width="192" height="13" rx="6.500" fill={DARK} stroke="var(--line)" />
-        <rect x="414" y="107" width="172" height="3" rx="1.500" fill="#ffe3b8" />
-      </Thing>
-
-      <Thing id="tidbyt" {...shared}>
-        <rect x="112" y="344" width="104" height="56" rx="7" fill="#9b6b43" />
-        <rect x="118" y="350" width="92" height="44" rx="3" fill="#0c0b14" />
-        {PIXELS.flatMap((line, row) =>
-          [...line].map((pixel, column) =>
-            pixel === "1" ? (
-              <rect
-                // biome-ignore lint/suspicious/noArrayIndexKey: fixed drawing
-                key={`${row}-${column}`}
-                x={125 + column * 7.2}
-                y={355 + row * 7}
-                width="5.400"
-                height="5.400"
-                rx="1"
-                fill={column < 5 ? "#ff9d72" : "#6fd3a8"}
-              />
-            ) : null,
-          ),
-        )}
-      </Thing>
-
-      <Thing id="kvm" {...shared}>
-        <rect x="240" y="334" width="42" height="26" rx="6" fill={DARK} stroke="var(--line)" />
-        <rect x="246" y="339" width="22" height="16" rx="2.500" fill="#5a9cff" />
-        <circle cx="275" cy="347" r="2" fill="#6fd3a8" />
-      </Thing>
-
-      <Thing id="mac" {...shared}>
-        <rect x="228" y="360" width="88" height="42" rx="9" fill={METAL} />
-        <rect x="228" y="393" width="88" height="9" rx="4" fill={METAL_SHADE} />
-        <rect x="241" y="377" width="4" height="10" rx="2" fill={DARK} />
-        <rect x="251" y="377" width="4" height="10" rx="2" fill={DARK} />
-        <circle cx="303" cy="382" r="2.200" fill="#fff" />
-      </Thing>
-
-      <Thing id="mic" {...shared}>
-        <path d="M752 356v30M740 400h24" stroke={DARK} strokeWidth="6" strokeLinecap="round" />
-        <ellipse cx="752" cy="400" rx="25" ry="6" fill={DARK} stroke="var(--line)" />
-        <rect x="734" y="290" width="36" height="78" rx="17" fill={METAL} />
-        <path d="M734 323h36v-16a17 17 0 0 0-36 0z" fill={METAL_SHADE} />
-        <path d="M738 302h28M736 310h32M735 318h34" stroke={METAL} strokeWidth="1.500" />
-        <circle cx="752" cy="341" r="4.500" fill={DARK} />
-      </Thing>
-
-      <Thing id="laptop" {...shared}>
-        <rect x="792" y="322" width="112" height="74" rx="7" fill={METAL_SHADE} />
-        <rect x="797" y="327" width="102" height="64" rx="3" fill={DARK} />
-        <path
-          d="M812 372c14-30 28 8 42-16s20-6 30-14"
-          fill="none"
-          stroke="#958fff"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-        <path d="M780 396h136l6 7a3 3 0 0 1-3 4H777a3 3 0 0 1-3-4z" fill={METAL} />
-      </Thing>
-
-      <Thing id="keypad" {...shared}>
-        <path d="M272 420h74l-7 44h-80z" fill={DARK} stroke="var(--line)" />
-        {PETS.map((color, index) => {
-          const row = Math.floor(index / 3)
-          const column = index % 3
-          return (
-            <rect
-              // biome-ignore lint/suspicious/noArrayIndexKey: fixed drawing
-              key={index}
-              x={279 - row * 3.4 + column * 21.5}
-              y={425 + row * 12.5}
-              width="17"
-              height="9.500"
-              rx="2.500"
-              fill={color}
-            />
-          )
-        })}
-      </Thing>
-
-      <Thing id="keyboard" {...shared}>
-        <path
-          d="M388 420h216l10 44H376z"
-          fill={METAL}
-          stroke={METAL_SHADE}
-          strokeLinejoin="round"
-        />
-        {[0, 1, 2, 3].map((row) => (
-          <path
-            key={row}
-            d={`M${394 - row * 2.2} ${427 + row * 10}h${204 + row * 4.4}`}
-            stroke="#fff"
-            strokeWidth="6.500"
-            strokeDasharray={row === 3 ? "26 4 96 4" : "12.600 3.600"}
-          />
-        ))}
-      </Thing>
-
-      <Thing id="mouse" {...shared}>
-        <ellipse cx="662" cy="444" rx="25" ry="19" fill={DARK} stroke="var(--line)" />
-        <path d="M662 427v10" stroke={METAL} strokeWidth="4" strokeLinecap="round" />
-      </Thing>
+        </g>
+      ))}
     </svg>
   )
 }

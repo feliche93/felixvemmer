@@ -4,40 +4,31 @@ export type Project = {
   url: string
   /** What it does, in one line. */
   text: string
-  /** The home page can wear this project's look (`data-skin` in app.css). */
-  skin?: { intro: string }
+  /** Also on the home page, with public/screenshots/<id>-icon.webp. */
+  featured?: boolean
 }
 
 export const projects: Project[] = [
   {
     id: "viral",
+    featured: true,
     name: "viral.app",
     url: "https://viral.app",
     text: "Brands use it to hire, track and pay UGC creators on TikTok, Instagram and YouTube.",
-    skin: {
-      intro:
-        "Brands use it to hire, track and pay UGC creators. I'm the co-founder who builds the product.",
-    },
   },
   {
     id: "backlinkgpt",
+    featured: true,
     name: "BacklinkGPT",
     url: "https://backlinkgpt.com",
     text: "Earns backlinks from the guides your customers find on Google and in AI answers.",
-    skin: {
-      intro:
-        "It helps you earn backlinks from the guides your customers find on Google and in AI answers.",
-    },
   },
   {
     id: "stornokabinen",
+    featured: true,
     name: "Stornokabinen",
     url: "https://stornokabinen-kreuzfahrt.de",
     text: "A free German marketplace where people pass on cruises they can't take.",
-    skin: {
-      intro:
-        "A free marketplace where people pass on cruises they can't take, often below the original price.",
-    },
   },
   {
     id: "giftideas",

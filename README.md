@@ -44,7 +44,8 @@ Put pictures (PNG, JPEG or GIF) into `public/posts/<address>/`, run `bun run ima
 | `src/routes/` | Pages, feeds and the auth endpoint |
 | `src/data/` | Projects, hardware, software, the Impressum address |
 | `src/components/desk.tsx` | The drawing of the desk; ids match `src/data/hardware.ts` |
-| `src/styles/app.css` | Colors and type, light, dark and one look per project (`data-skin`) |
+| `public/products/` | One picture per item in `src/data/hardware.ts`: `<id>.webp`, 760 by 570 |
+| `src/styles/app.css` | Colors and type, light and dark |
 | `vite/` | Reads the posts: metadata, table of contents, search text, Markdown version, redirects |
 | `src/server/` | Settings, database, auth, email, guestbook. Never imported by the browser |
 

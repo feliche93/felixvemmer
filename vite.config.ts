@@ -98,6 +98,7 @@ export default defineConfig(({ command }) => ({
         "/assets/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
         "/posts/**": { headers: { "cache-control": "public, max-age=604800" } },
         "/screenshots/**": { headers: { "cache-control": "public, max-age=604800" } },
+        "/products/**": { headers: { "cache-control": "public, max-age=604800" } },
         ...redirectRules(slugs),
       },
     }),
