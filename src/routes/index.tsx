@@ -33,7 +33,7 @@ function Home() {
       <section className="page mt-24 sm:mt-32">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <h2 className="text-4xl sm:text-5xl">My desk</h2>
-          <p className="min-h-6 text-soft">
+          <p className="min-h-12 w-full text-soft sm:min-h-6 sm:w-auto">
             {item ? `${item.name}: ${item.what}` : "Point at something to see what it is."}
           </p>
         </div>

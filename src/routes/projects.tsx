@@ -18,6 +18,7 @@ export const Route = createFileRoute("/projects")({
 function Card({ project, large }: { project: Project; large: boolean }) {
   return (
     <a
+      id={project.id}
       href={project.url}
       className={`group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-colors hover:border-hi ${large ? "md:col-span-2" : ""}`}
     >

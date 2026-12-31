@@ -133,7 +133,7 @@ function YouTubeEmbed({ id, title, params }: { id: string; title?: string; param
       className="group grid aspect-video w-full place-items-center rounded-2xl border bg-card p-6 transition-colors hover:border-hi"
     >
       <span className="grid justify-items-center gap-4 text-center">
-        <span className="grid size-16 place-items-center rounded-full bg-hi text-on-hi transition-[scale] group-hover:scale-105">
+        <span className="grid size-16 place-items-center rounded-full bg-fill text-white transition-[scale] group-hover:scale-105">
           <Play size={24} fill="currentColor" />
         </span>
         <span className="font-display text-xl tracking-tight">{name}</span>

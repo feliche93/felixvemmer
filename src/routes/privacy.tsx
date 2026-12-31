@@ -46,6 +46,12 @@ function Privacy() {
           applies. A few older posts show pictures that your browser loads from the sites they
           belong to, which then see your IP address.
         </p>
+        <h2>Links to Amazon</h2>
+        <p>
+          Links with a * on the <Link to="/hardware">hardware page</Link> carry my Amazon partner
+          tag. Once you click one, Amazon's privacy policy applies, and Amazon knows that you came
+          from here. Nothing is sent to Amazon before that.
+        </p>
         <h2>Your rights</h2>
         <p>
           You can ask me what I store about you, have it corrected or deleted, get a copy, restrict

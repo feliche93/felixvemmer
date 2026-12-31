@@ -2,9 +2,6 @@
 @import "@fontsource-variable/outfit/wght.css";
 @import "@fontsource-variable/inter/wght.css";
 @import "@fontsource-variable/jetbrains-mono/wght.css";
-/* Only downloaded when the home page wears BacklinkGPT or Stornokabinen. */
-@import "@fontsource-variable/manrope/wght.css";
-@import "@fontsource-variable/source-serif-4/wght.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -13,12 +10,17 @@
   --ink: #14132b;
   --soft: #5b5976;
   --hi: #5a54d6;
-  --on-hi: #ffffff;
+  /* Behind white text, in both themes. */
+  --fill: #5a54d6;
   --line: #e3e2f1;
+  --edge: #cfcce6;
   --card: #ffffff;
   --code: #ffffff;
   --shadow: 20 19 43;
-  --display: "Outfit Variable", sans-serif;
+  --wood-far: #e2c49b;
+  --wood-near: #d3ab78;
+  --wood-grain: #b98d58;
+  --wood-edge: #b98a55;
   color-scheme: light;
 }
 .dark {
@@ -26,58 +28,27 @@
   --ink: #eeedf9;
   --soft: #a3a0bf;
   --hi: #958fff;
-  --on-hi: #0e0d19;
   --line: #262440;
+  --edge: #4d4878;
   --card: #171527;
   --code: #131122;
   --shadow: 0 0 0;
+  --wood-far: #6b4c33;
+  --wood-near: #8a6444;
+  --wood-grain: #573b26;
+  --wood-edge: #583c27;
   color-scheme: dark;
 }
-/* The home page takes on the look of the project you pick. These win over the theme. */
-:root[data-skin="viral"] {
-  --bg: #fdfbf9;
-  --ink: #0a0a0b;
-  --soft: #5f5a56;
-  --hi: #ff743d;
-  --on-hi: #1b0d06;
-  --line: #eee7e2;
-  --card: #ffffff;
-  color-scheme: light;
-}
-:root[data-skin="backlinkgpt"] {
-  --bg: #121214;
-  --ink: #f5efe4;
-  --soft: #b9b3a8;
-  --hi: #f7a626;
-  --on-hi: #121214;
-  --line: #34332f;
-  --card: #1d1d1f;
-  --shadow: 0 0 0;
-  --display: "Manrope Variable", sans-serif;
-  color-scheme: dark;
-}
-:root[data-skin="stornokabinen"] {
-  --bg: #17345c;
-  --ink: #ffffff;
-  --soft: #c9d5e6;
-  --hi: #f58a3c;
-  --on-hi: #1c0f05;
-  --line: #34527c;
-  --card: #1f3f6b;
-  --shadow: 5 15 32;
-  --display: "Source Serif 4 Variable", serif;
-  color-scheme: dark;
-}
-
 @theme inline {
   --color-bg: var(--bg);
   --color-ink: var(--ink);
   --color-soft: var(--soft);
   --color-hi: var(--hi);
-  --color-on-hi: var(--on-hi);
+  --color-fill: var(--fill);
+  --color-edge: var(--edge);
   --color-line: var(--line);
   --color-card: var(--card);
-  --font-display: var(--display);
+  --font-display: "Outfit Variable", sans-serif;
   --font-sans: "Inter Variable", sans-serif;
   --font-mono: "JetBrains Mono Variable", monospace;
   --shadow-soft: 0 1px 2px rgb(var(--shadow) / 0.05), 0 8px 28px rgb(var(--shadow) / 0.08);
@@ -121,8 +92,8 @@
     border-radius: 6px;
   }
   ::selection {
-    background: var(--hi);
-    color: var(--on-hi);
+    background: var(--fill);
+    color: #fff;
   }
 }
 
@@ -146,7 +117,7 @@
     height: 2.75rem;
     padding-inline: 1.15rem;
     border-radius: 99px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--edge);
     background: var(--card);
     font-size: 0.925rem;
     font-weight: 500;
@@ -166,13 +137,13 @@
     opacity: 0.55;
   }
   .button.primary {
-    background: var(--hi);
-    border-color: var(--hi);
-    color: var(--on-hi);
+    background: var(--fill);
+    border-color: var(--fill);
+    color: #fff;
   }
   .field {
     width: 100%;
-    border: 1px solid var(--line);
+    border: 1px solid color-mix(in srgb, var(--soft) 72%, transparent);
     border-radius: 14px;
     background: var(--card);
     padding: 0.7rem 0.95rem;

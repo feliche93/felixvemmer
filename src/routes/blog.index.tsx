@@ -32,7 +32,7 @@ function Blog() {
             type="button"
             aria-pressed={topic === name}
             onClick={() => setTopic(name)}
-            className="h-10 rounded-full border px-4 font-medium text-[14.5px] transition-colors hover:border-hi aria-pressed:border-hi aria-pressed:bg-hi aria-pressed:text-on-hi"
+            className="h-10 rounded-full border border-edge px-4 font-medium text-[14.5px] transition-colors hover:border-hi aria-pressed:border-fill aria-pressed:bg-fill aria-pressed:text-white"
           >
             {name ?? "All"}
           </button>
