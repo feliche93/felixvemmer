@@ -52,12 +52,6 @@ export const projects: Project[] = [
     text: "Books craft workshops in Berlin, from open classes to team events.",
   },
   {
-    id: "n8engine",
-    name: "n8engine",
-    url: "https://n8engine.com",
-    text: "Community nodes, templates and creators for people who automate with n8n.",
-  },
-  {
     id: "pv",
     name: "PV-Anlagenrechner",
     url: "https://pvanlagenrechner.de",
