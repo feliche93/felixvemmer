@@ -52,7 +52,12 @@ function Projects() {
       </p>
       <div className="mt-12 grid gap-5 md:grid-cols-2">
         {projects.map((project, position) => (
-          <Card key={project.id} project={project} large={position === 0} />
+          <Card
+            key={project.id}
+            project={project}
+            // The first one is the main one. The last one fills its row when it would be alone.
+            large={position === 0 || (position === projects.length - 1 && position % 2 === 1)}
+          />
         ))}
       </div>
       <h2 className="mt-24 text-4xl sm:text-5xl">Open source</h2>
