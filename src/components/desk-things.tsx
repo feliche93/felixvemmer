@@ -67,6 +67,16 @@ export function Paint() {
         ]}
       />
       <Gradient
+        id="tube-black"
+        stops={[
+          [0, "#1a1b1e"],
+          [0.2, "#73757c"],
+          [0.45, "#3a3c41"],
+          [0.8, "#222327"],
+          [1, "#4a4c52"],
+        ]}
+      />
+      <Gradient
         id="aluminium"
         down
         stops={[
@@ -108,7 +118,7 @@ export function Paint() {
         <stop offset="1" stopColor="#c48b4f" />
       </linearGradient>
       <pattern id="desk-mesh" width="9" height="9" patternUnits="userSpaceOnUse">
-        <path d="M0 0l9 9M9 0L0 9" stroke="#6f6a61" strokeWidth="2" />
+        <path d="M0 0l9 9M9 0L0 9" stroke="#8b8d94" strokeWidth="1.800" />
       </pattern>
       <pattern id="desk-vents" width="9" height="8" patternUnits="userSpaceOnUse">
         <circle cx="2.500" cy="2.200" r="1.700" fill="#2f3034" />
@@ -391,43 +401,56 @@ export function JetKvm() {
   )
 }
 
-/** Blue Yeti in silver, on its stand. 300 by 758. */
+/** Blue Yeti in black, on its stand. 300 by 758. */
 export function Yeti() {
   return (
     <>
       {/* Base and stand */}
-      <path d="M4 718v18c0 12 66 22 146 22s146-10 146-22v-18z" fill="#77787d" />
-      <ellipse cx="150" cy="716" rx="146" ry="32" fill="url(#desk-tube)" />
-      <ellipse cx="150" cy="702" rx="86" ry="15" fill="#d9dadd" />
+      <path d="M4 718v18c0 12 66 22 146 22s146-10 146-22v-18z" fill="#08080a" />
+      <ellipse cx="150" cy="716" rx="146" ry="32" fill="url(#desk-tube-black)" />
+      <ellipse cx="150" cy="702" rx="86" ry="15" fill="#3d3f44" />
       <path
         d="M41 312v205c30 6 52 14 54 34-1 14-32 18-32 46v104h38v-42c0-90 98-90 98 0v42h38V597c0-28-32-32-33-46 2-20 24-28 54-34V312h-18v136H59V312z"
-        fill="url(#desk-tube)"
+        fill="url(#desk-tube-black)"
       />
-      <path d="M59 448h182v12H59z" fill="#6d6e73" opacity=".6" />
+      <path d="M59 448h182v12H59z" fill="#000" opacity=".5" />
       {/* Body */}
-      <path d="M59 150h182v290q0 20-20 20H79q-20 0-20-20z" fill="url(#desk-tube)" />
-      <path d="M68 100C68 32 98 2 150 2s82 30 82 98v36H68z" fill="#d6d2c8" />
+      <path d="M59 150h182v290q0 20-20 20H79q-20 0-20-20z" fill="url(#desk-tube-black)" />
+      <path d="M68 100C68 32 98 2 150 2s82 30 82 98v36H68z" fill="#34363a" />
       <path d="M68 100C68 32 98 2 150 2s82 30 82 98v36H68z" fill="url(#desk-mesh)" />
-      <path d="M68 100C68 32 98 2 150 2s82 30 82 98v36H68z" fill="url(#desk-tube)" opacity=".38" />
-      <rect x="58" y="130" width="184" height="27" rx="9" fill="url(#desk-wheel)" />
+      <path
+        d="M68 100C68 32 98 2 150 2s82 30 82 98v36H68z"
+        fill="url(#desk-tube-black)"
+        opacity=".45"
+      />
+      <rect
+        x="58"
+        y="130"
+        width="184"
+        height="27"
+        rx="9"
+        fill="url(#desk-tube-black)"
+        stroke="#6a6c72"
+        strokeWidth="2"
+      />
       {/* Knobs on both sides */}
-      <rect x="14" y="310" width="42" height="56" rx="8" fill="url(#desk-aluminium)" />
-      <rect x="244" y="310" width="42" height="56" rx="8" fill="url(#desk-aluminium)" />
+      <rect x="14" y="310" width="42" height="56" rx="8" fill="url(#desk-black)" />
+      <rect x="244" y="310" width="42" height="56" rx="8" fill="url(#desk-black)" />
       <path
         d="M22 314v48M30 314v48M38 314v48M262 314v48M270 314v48M278 314v48"
-        stroke="#85868b"
+        stroke="#6a6c72"
         strokeWidth="3"
       />
       {/* Front */}
-      <ellipse cx="146" cy="212" rx="29" ry="21" fill="#e9e6df" stroke="#87837a" strokeWidth="4" />
-      <text x="146" y="221" fontSize="25" fontWeight="700" textAnchor="middle" fill="#6b675f">
+      <ellipse cx="146" cy="212" rx="29" ry="21" fill="#1b1c1f" stroke="#a3a4a9" strokeWidth="4" />
+      <text x="146" y="221" fontSize="25" fontWeight="700" textAnchor="middle" fill="#c9cacf">
         Blue
       </text>
-      <circle cx="146" cy="266" r="12" fill="#f0f0f1" stroke="#7d7e83" strokeWidth="3" />
+      <circle cx="146" cy="266" r="12" fill="#2a2b2f" stroke="#7d7e83" strokeWidth="3" />
       <circle cx="146" cy="266" r="5" fill="#e5342b" />
-      <circle cx="146" cy="333" r="24" fill="#4a4b50" />
-      <circle cx="146" cy="331" r="20" fill="url(#desk-aluminium)" />
-      <path d="M146 313v13" stroke="#55565a" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="146" cy="333" r="24" fill="#8a8b91" />
+      <circle cx="146" cy="331" r="20" fill="url(#desk-black)" />
+      <path d="M146 313v13" stroke="#e4e5e8" strokeWidth="4" strokeLinecap="round" />
     </>
   )
 }

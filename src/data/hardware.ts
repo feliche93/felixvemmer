@@ -74,7 +74,7 @@ export const onDesk: HardwareItem[] = [
     name: "Blue Yeti",
     what: "USB microphone",
     text: "For calls and recordings.",
-    amazon: { asin: "B002VA464S" },
+    amazon: { asin: "B00N1YPXW2" },
   },
   {
     id: "lightbar",
