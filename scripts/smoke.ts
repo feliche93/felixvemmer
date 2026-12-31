@@ -33,6 +33,8 @@ await check("/blog/raycast-pro-review.md", { status: 404, cache: "no-store" })
 await check("/en/blog/why-next-js", { status: 301, to: "/blog/why-next-js" })
 await check("/en/pages/hardware", { status: 301, to: "/hardware" })
 await check("/api/health", { status: 200 })
+// Needs every setting and the database.
+await check("/api/auth/get-session", { status: 200, cache: "no-store" })
 
 process.exit(failed ? 1 : 0)
 

@@ -49,7 +49,7 @@ function failOnBrokenPages(): NitroModule {
         const isPage = !/\.(md|xml|txt)$/.test(route.route)
         const isBroken = isPage
           ? !route.contents?.includes('data-page="ok"') || route.contents.includes("<!--$!-->")
-          : !route.contents || route.contents.includes("<html")
+          : !route.contents || /^\s*<!doctype html/i.test(route.contents)
         if (isBroken) route.error = new Error(`${route.route} did not render`)
       })
     },
@@ -93,6 +93,8 @@ export default defineConfig(({ command }) => ({
             "strict-transport-security": "max-age=31536000",
           },
         },
+        "/api/**": { headers: { "cache-control": "no-store" } },
+        "/_serverFn/**": { headers: { "cache-control": "no-store" } },
         "/assets/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
         "/posts/**": { headers: { "cache-control": "public, max-age=604800" } },
         "/screenshots/**": { headers: { "cache-control": "public, max-age=604800" } },

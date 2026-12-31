@@ -19,7 +19,8 @@ function replaceComponents(prose: string) {
     })
     .replace(/<YouTubeEmbed\b[\s\S]*?\/>/g, (tag) => {
       const title = attribute(tag, "title") || "Video on YouTube"
-      return `[${title}](https://www.youtube.com/watch?v=${attribute(tag, "id")})`
+      const start = /start=(\d+)/.exec(attribute(tag, "params"))?.[1]
+      return `[${title}](https://www.youtube.com/watch?v=${attribute(tag, "id")}${start ? `&t=${start}` : ""})`
     })
     .replace(/<RelatedPostCard\b[\s\S]*?\/>/g, (tag) => {
       const slug = attribute(tag, "slug")

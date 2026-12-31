@@ -6,15 +6,15 @@ import type { TocEntry } from "../../vite/content"
 import type { PostMeta } from "../../vite/posts"
 import { mdxComponents } from "../components/mdx"
 import { Picture } from "../components/picture"
-import { loadPostBody } from "../lib/post-body"
+import { loadPostBody, preparePostBody } from "../lib/post-body"
 import { formatDate, pageHead, SITE } from "../lib/site"
 
 export const Route = createFileRoute("/blog/$slug")({
-  loader: async ({ params }) => {
+  loader: async ({ params, cause }) => {
     const position = posts.findIndex(({ slug }) => slug === params.slug)
     const post = posts[position]
     if (!post) throw notFound()
-    await loadPostBody(post.slug)
+    await preparePostBody(post.slug, cause === "preload")
     return { post, newer: posts[position - 1], older: posts[position + 1] }
   },
   head: ({ loaderData }) => {

@@ -8,7 +8,8 @@ export const Route = createFileRoute("/account")({
   component: Account,
 })
 
-const OFFLINE = "That didn't work, so you are still signed in. Check your connection and try again."
+const FAILED = "That didn't work. Check your connection and try again."
+const UNPROVEN = "Sign out and sign in with an email link once. That proves the address is yours."
 const STALE = "Please sign out and in again first. That proves it's you."
 
 function Account() {
@@ -20,7 +21,7 @@ function Account() {
     try {
       setMessage((await action()) ?? null)
     } catch {
-      setMessage(OFFLINE)
+      setMessage(FAILED)
     }
   }
 
@@ -28,8 +29,9 @@ function Account() {
     run(async () => {
       const result = await authClient.passkey.addPasskey()
       if (!result?.error) return "Passkey added. Use it next time."
-      const isStale = "code" in result.error && result.error.code === "SESSION_NOT_FRESH"
-      return isStale ? STALE : "No passkey was added."
+      const code = "code" in result.error ? result.error.code : undefined
+      if (code === "SESSION_NOT_FRESH") return STALE
+      return code === "EMAIL_NOT_VERIFIED" ? UNPROVEN : "No passkey was added."
     })
 
   const deleteAccount = () =>
@@ -37,14 +39,14 @@ function Account() {
       const question = "Delete your account and all your guestbook notes? You can't undo this."
       if (!window.confirm(question)) return
       const { error } = await authClient.deleteUser()
-      if (error) return STALE
+      if (error) return error.code === "SESSION_EXPIRED" ? STALE : FAILED
       window.location.assign("/")
     })
 
   const signOut = () =>
     run(async () => {
-      const { error } = await authClient.signOut()
-      if (error) return OFFLINE
+      const { error } = await authClient.signOut().catch(() => ({ error: true }))
+      if (error) return `${FAILED} You are still signed in.`
       window.location.assign("/")
     })
 

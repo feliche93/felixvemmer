@@ -10,9 +10,16 @@ export type Database = PgDatabase<PgQueryResultHKT, typeof schema>
 let cached: Database | undefined
 
 export function db(): Database {
-  cached ??= drizzle(
-    new Pool({ connectionString: env().DATABASE_URL, max: 5, connectionTimeoutMillis: 8_000 }),
-    { schema },
-  )
+  if (!cached) {
+    const { DATABASE_URL } = env()
+    const pool = new Pool({
+      connectionString: DATABASE_URL,
+      max: 5,
+      connectionTimeoutMillis: 8_000,
+    })
+    // Without a listener, a restart of Postgres surfaces as an uncaught exception.
+    pool.on("error", (error) => console.error("Postgres connection lost:", error.message))
+    cached = drizzle(pool, { schema })
+  }
   return cached
 }

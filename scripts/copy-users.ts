@@ -4,6 +4,9 @@
  *   OLD_DATABASE_URL=... DATABASE_URL=... bun scripts/copy-users.ts          # counts only
  *   OLD_DATABASE_URL=... DATABASE_URL=... bun scripts/copy-users.ts --write
  *
+ * Write into an empty, migrated database right before the switch, and never again afterwards: a
+ * later run would bring back people who deleted their account.
+ *
  * It only reads from the old database, and rows that already exist in the new one stay as they are.
  * Sessions stay behind (everyone signs in again), and so do Google's tokens: nothing uses them.
  */
@@ -37,7 +40,8 @@ const target = new Pool({ connectionString: DATABASE_URL, max: 1 })
 const [from, to] = await Promise.all([source.connect(), target.connect()])
 
 try {
-  await from.query("begin transaction read only")
+  // Repeatable read: people may still sign up on the old site between two of these queries.
+  await from.query("begin transaction isolation level repeatable read read only")
   await to.query("begin")
   /** People who already signed up in the new database with the same email. Theirs is the newer. */
   const known = new Set<string>()
@@ -66,6 +70,10 @@ try {
     }
     console.log(`${table}: ${rows.length} old, ${copied} copied, ${skipped} of people already here`)
   }
+  const { rows: unproven } = await from.query(
+    "select count(*)::int as count from passkeys where user_id not in (select id from users where email_verified)",
+  )
+  console.log(`passkeys left behind because the email is not proven: ${unproven[0].count}`)
   await to.query(write ? "commit" : "rollback")
   console.log(write ? "Saved" : "Dry run, nothing saved. Add --write to save.")
 } catch (error) {

@@ -32,6 +32,8 @@ for (const file of files) {
     await sharp(file, options).resize({ width: SMALL }).webp({ quality }).toFile(small)
   }
   if (isNew) {
+    // A narrower picture replaces a wide one: its old small variant must go.
+    if (width <= SMALL && existsSync(small)) await unlink(small)
     await sharp(file, options)
       .resize({ width: LARGE, withoutEnlargement: true })
       .webp({ quality })

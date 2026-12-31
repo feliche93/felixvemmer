@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
@@ -62,9 +62,18 @@ export function parsePost(slug: string, source: string, now = new Date()) {
 
 /** Every published post, newest first. Drafts never reach the build, not even as a lazy chunk. */
 export function readPosts(root = process.cwd()) {
-  return readdirSync(join(root, DIRECTORY))
+  const posts = readdirSync(join(root, DIRECTORY))
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => parsePost(file.slice(0, -4), readFileSync(join(root, DIRECTORY, file), "utf8")))
     .filter((post) => post.published)
     .sort((a, b) => b.meta.date.localeCompare(a.meta.date))
+  for (const { meta } of posts) {
+    const small = join(root, "public", meta.image.replace(/\.webp$/, "-760.webp"))
+    if (!existsSync(small)) {
+      throw new Error(
+        `${meta.slug}: the cover needs to be wider than 760 px. Then run "bun run images"`,
+      )
+    }
+  }
+  return posts
 }

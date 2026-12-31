@@ -46,7 +46,7 @@ Put pictures (PNG, JPEG or GIF) into `public/posts/<address>/`, run `bun run ima
 | `src/components/desk.tsx` | The drawing of the desk; ids match `src/data/hardware.ts` |
 | `src/styles/app.css` | Colors and type, light, dark and one look per project (`data-skin`) |
 | `vite/` | Reads the posts: metadata, table of contents, search text, Markdown version, redirects |
-| `src/server/` | Database, auth, email, guestbook. Never imported by the browser |
+| `src/server/` | Settings, database, auth, email, guestbook. Never imported by the browser |
 
 - Every page in `PRERENDERED` (`vite.config.ts`) is written to a file at build time, and the build
   fails when one of them does not render. The build needs no secrets.

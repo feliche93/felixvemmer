@@ -86,6 +86,7 @@ function NoteForm({ firstName, onAdded }: { firstName: string; onAdded: () => Pr
 
 function Guestbook() {
   const [guests, setGuests] = useState<Guests | "failed" | null>(null)
+  const [stuckNote, setStuckNote] = useState<string | null>(null)
 
   const refresh = useCallback(
     () =>
@@ -124,11 +125,17 @@ function Guestbook() {
                       type="button"
                       aria-label={`Delete the note by ${note.name}`}
                       className="p-1 hover:text-ink"
-                      onClick={() => removeNote({ data: { id: note.id } }).then(refresh, refresh)}
+                      onClick={() => {
+                        setStuckNote(null)
+                        removeNote({ data: { id: note.id } }).then(refresh, () =>
+                          setStuckNote(note.id),
+                        )
+                      }}
                     >
                       <Trash2 size={15} />
                     </button>
                   )}
+                  {stuckNote === note.id && <span role="alert">Not deleted. Try again.</span>}
                 </p>
               </li>
             ))}
