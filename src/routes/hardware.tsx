@@ -65,7 +65,7 @@ function Hardware() {
   return (
     <main data-page="ok" className="page pt-16 sm:pt-24">
       <h1 className="text-6xl sm:text-8xl">Hardware</h1>
-      <p className="mt-6 max-w-xl text-lg text-soft leading-relaxed">
+      <p className="mt-6 min-h-[3.7rem] max-w-xl text-lg text-soft leading-relaxed sm:min-h-0">
         {item
           ? `${item.name}: ${item.what}`
           : "The desk I work at. Point at something to see what it is."}
@@ -92,9 +92,13 @@ function Hardware() {
         ))}
       </ul>
       <h2 className="mt-20 text-4xl sm:text-5xl">Around it</h2>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <p className="mt-4 text-soft">* Affiliate link, as above.</p>
+      <ul className="mt-8 grid gap-4 sm:grid-cols-6 lg:grid-cols-5">
         {around.map((item) => (
-          <li key={item.id} className="flex flex-col overflow-hidden rounded-3xl border bg-card">
+          <li
+            key={item.id}
+            className="flex flex-col overflow-hidden rounded-3xl border bg-card sm:col-span-2 lg:col-span-1 sm:max-lg:nth-[-n+2]:col-span-3"
+          >
             <Product item={item} small />
           </li>
         ))}

@@ -11,12 +11,11 @@ test("every item has a picture", () => {
 })
 
 test("Amazon links carry the partner tag", () => {
+  expect(amazonUrl("B0FHHV6YR5")).toBe(
+    "https://www.amazon.de/dp/B0FHHV6YR5?tag=felixvemmerpersonalblog-21&language=en_GB",
+  )
   for (const { amazon } of items) {
-    if (!amazon) continue
-    expect(amazon.asin).toMatch(/^B0[A-Z0-9]{8}$/)
-    expect(new URL(amazonUrl(amazon.asin)).searchParams.get("tag")).toBe(
-      "felixvemmerpersonalblog-21",
-    )
+    if (amazon) expect(amazon.asin).toMatch(/^B0[A-Z0-9]{8}$/)
   }
 })
 

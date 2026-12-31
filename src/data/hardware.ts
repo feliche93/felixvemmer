@@ -22,7 +22,7 @@ export const onDesk: HardwareItem[] = [
     name: "Mac Studio",
     what: "M5 Max, 128 GB",
     text: "My main computer. It is always on, so my coding agents can keep working.",
-    amazon: { asin: "B0HGS3C159" },
+    amazon: { asin: "B0HGS3C159", label: "The 36 GB version on Amazon" },
   },
   {
     id: "monitor",

@@ -143,7 +143,7 @@
   }
   .field {
     width: 100%;
-    border: 1px solid var(--edge);
+    border: 1px solid color-mix(in srgb, var(--soft) 72%, transparent);
     border-radius: 14px;
     background: var(--card);
     padding: 0.7rem 0.95rem;
